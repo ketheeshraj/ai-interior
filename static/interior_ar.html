@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>INTERIODES Interior AR</title>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.155/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.155/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.155/examples/jsm/loaders/GLTFLoader.js";
+</script>
+
+<style>
+body{margin:0;overflow:hidden;background:black;}
+canvas{display:block;}
+</style>
+</head>
+
+<body>
+
+<script type="module">
+
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.155/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.155/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.155/examples/jsm/loaders/GLTFLoader.js";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111);
+
+const camera = new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1000);
+camera.position.set(0,1.2,3);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+
+const light = new THREE.HemisphereLight(0xffffff,0x444444,1);
+scene.add(light);
+
+const plane = new THREE.Mesh(
+new THREE.PlaneGeometry(10,10),
+new THREE.MeshStandardMaterial({color:0x222222})
+);
+plane.rotation.x = -Math.PI/2;
+scene.add(plane);
+
+const loader = new GLTFLoader();
+
+loader.load("data/models_3d/bed.glb", function(gltf){
+const model = gltf.scene;
+model.position.set(0,-1.6,-1.5);
+model.scale.set(0.8,0.8,0.8);
+scene.add(model);
+});
+
+function animate(){
+requestAnimationFrame(animate);
+renderer.render(scene,camera);
+model.traverse((node)=>{
+    if(node.isMesh){
+        node.castShadow = true;
+        node.receiveShadow = true;
+    }
+});
+}
+
+animate();
+
+</script>
+</body>
+</html>
